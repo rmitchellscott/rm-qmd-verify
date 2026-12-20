@@ -81,7 +81,6 @@ func main() {
 	apiHandler := handlers.NewAPIHandler(qmldiffService, hashtabService, treeService, jobStore, maxConcurrentValidations)
 	r.Route("/api", func(r chi.Router) {
 		r.Post("/compare", apiHandler.Compare)
-		r.Post("/validate/tree", apiHandler.ValidateTree)
 		r.Get("/hashtables", apiHandler.ListHashtables)
 		r.Get("/trees", apiHandler.ListTrees)
 		r.Get("/validated-versions", apiHandler.ListValidatedVersions)

@@ -364,19 +364,6 @@ func (s *Service) TestBinary() error {
 	return nil
 }
 
-// ValidateAgainstTree validates a QMD file against a full QML tree
-// This is the new validation mode that uses qmldiff to apply diffs
-func (s *Service) ValidateAgainstTree(qmdPath, hashtabPath, treePath string) (*TreeValidationResult, error) {
-	result, err := ValidateMultipleQMDsWithCLI([]string{qmdPath}, hashtabPath, treePath, s.qmldiffBinary)
-	if err != nil {
-		return nil, err
-	}
-	if fileErr, hasError := result.Errors[qmdPath]; hasError {
-		return nil, fileErr
-	}
-	return result.Results[qmdPath], nil
-}
-
 // ValidateAgainstTreeWithWorkers validates a QMD file against a full QML tree using CLI
 // numWorkers parameter is ignored (kept for API compatibility)
 func (s *Service) ValidateAgainstTreeWithWorkers(qmdPath, hashtabPath, treePath string, numWorkers int) (*TreeValidationResult, error) {

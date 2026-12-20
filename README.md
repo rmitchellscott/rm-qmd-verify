@@ -90,37 +90,6 @@ npm run build        # Production build
 
 ## API Reference
 
-### POST /api/validate/tree
-
-**Recommended:** Validate a QMD file by applying diffs to a full QML tree.
-
-**Request:**
-- Content-Type: `multipart/form-data`
-- Fields:
-  - `file` (QMD file)
-  - `hashtab_path` (path to hashtab file on server)
-  - `tree_path` (path to QML tree directory on server)
-  - `workers` (optional, number of workers, default: 4)
-
-**Response:**
-```json
-{
-  "jobId": "550e8400-e29b-41d4-a716-446655440000"
-}
-```
-
-Poll `/api/results/{jobId}` for completion:
-```json
-{
-  "files_processed": 1,
-  "files_modified": 1,
-  "files_with_errors": 0,
-  "has_hash_errors": false,
-  "errors": [],
-  "success": true
-}
-```
-
 ### POST /api/compare
 
 **Primary endpoint:** Validates a QMD file against all available hashtables.
