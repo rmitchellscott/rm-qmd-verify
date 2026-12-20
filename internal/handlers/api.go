@@ -22,6 +22,8 @@ import (
 	"github.com/rmitchellscott/rm-qmd-verify/pkg/qmltree"
 )
 
+const maxUploadBytes = 10 << 20
+
 type APIHandler struct {
 	qmldiffService           *qmldiff.Service
 	hashtabService           *hashtab.Service
@@ -48,7 +50,8 @@ type CompareResponse struct {
 }
 
 func (h *APIHandler) Compare(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseMultipartForm(100 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		logging.Error(logging.ComponentHandler, "Failed to parse multipart form: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
@@ -614,7 +617,8 @@ func (h *APIHandler) GetResults(w http.ResponseWriter, r *http.Request) {
 
 // ValidateTree validates a QMD file against a full QML tree
 func (h *APIHandler) ValidateTree(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseMultipartForm(32 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		logging.Error(logging.ComponentHandler, "Failed to parse multipart form: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
