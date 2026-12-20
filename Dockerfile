@@ -14,16 +14,25 @@ RUN npm run build
 
 FROM --platform=$BUILDPLATFORM rust:1-alpine AS qmldiff-builder
 
+COPY --from=xx / /
+
+ARG QMLDIFF_COMMIT=fceacdd
+
 WORKDIR /build
 
-RUN apk add --no-cache git musl-dev
+RUN apk add --no-cache git clang lld musl-dev
 
 # Clone upstream qmldiff repository
-RUN git clone --depth 1 https://github.com/asivery/qmldiff.git qmldiff
+RUN git clone https://github.com/asivery/qmldiff.git qmldiff && \
+    cd qmldiff && git checkout ${QMLDIFF_COMMIT}
 
 # Build qmldiff CLI binary
 WORKDIR /build/qmldiff
-RUN cargo build --release --bin qmldiff
+ARG TARGETPLATFORM
+RUN xx-apk add --no-cache gcc musl-dev && \
+    xx-cargo build --release --bin qmldiff && \
+    xx-verify target/$(xx-cargo --print-target-triple)/release/qmldiff && \
+    cp target/$(xx-cargo --print-target-triple)/release/qmldiff /build/qmldiff-bin
 
 FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS backend-builder
 
@@ -65,7 +74,7 @@ RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata libgcc
 WORKDIR /app
 
 COPY --from=backend-builder /build/rm-qmd-verify /app/rm-qmd-verify
-COPY --from=qmldiff-builder /build/qmldiff/target/release/qmldiff /app/qmldiff
+COPY --from=qmldiff-builder /build/qmldiff-bin /app/qmldiff
 
 RUN mkdir -p /app/hashtables /app/qml-trees
 
