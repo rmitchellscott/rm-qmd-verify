@@ -60,7 +60,7 @@ RUN CGO_ENABLED=0 xx-go build -trimpath \
 
 FROM alpine:3.24
 
-RUN apk add --no-cache ca-certificates tzdata libgcc
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata libgcc
 
 WORKDIR /app
 
