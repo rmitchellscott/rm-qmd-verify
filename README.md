@@ -56,7 +56,7 @@ MAX_CONCURRENT_VALIDATIONS=15          # Max parallel validations (default: 15)
 ### Backend
 
 **Prerequisites:**
-- Go 1.23+
+- Go 1.24+
 - Rust/Cargo (for building qmldiff CLI binary)
 
 ```bash
